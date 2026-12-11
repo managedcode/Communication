@@ -27,6 +27,10 @@ namespace ManagedCode.Communication.Helpers;
 ///         <see cref="JsonException" />, <see cref="XmlException" />.
 ///     </para>
 ///     <para>
+///         <see cref="UnauthorizedAccessException" /> means the caller is not authenticated and maps to <c>401</c>;
+///         <see cref="ForbiddenAccessException" /> means an authenticated caller was denied and maps to <c>403</c>.
+///     </para>
+///     <para>
 ///         The mapping is a heuristic and knows nothing about your domain. Override it with
 ///         <see cref="ExceptionStatusCodeMap" />; overrides win over everything below.
 ///     </para>
@@ -56,6 +60,9 @@ public static class HttpStatusCodeHelper
             XmlException => HttpStatusCode.BadRequest,
 
             // ---- 401 / 403 ----
+            // ForbiddenAccessException derives from UnauthorizedAccessException, so it must be matched first: an
+            // authenticated caller that is denied access is 403, an unauthenticated caller is 401.
+            ForbiddenAccessException => HttpStatusCode.Forbidden,
             UnauthorizedAccessException => HttpStatusCode.Unauthorized,
             SecurityException => HttpStatusCode.Forbidden,
 

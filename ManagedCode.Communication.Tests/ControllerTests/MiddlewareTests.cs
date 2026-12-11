@@ -1,3 +1,4 @@
+using System;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -87,6 +88,44 @@ public class MiddlewareTests(TestClusterApplication application)
         // Authorization attribute returns empty 401 by default in ASP.NET Core
         var content = await response.Content.ReadAsStringAsync();
         content.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task ForbiddenAccessException_ReturnsForbidden()
+    {
+        var response = await application.CreateClient()
+            .GetAsync(TestController.ThrowForbiddenAccessPath);
+        response.StatusCode
+            .ShouldBe(HttpStatusCode.Forbidden);
+
+        var result = await response.Content.ReadFromJsonAsync<Result>();
+        result.IsFailed
+            .ShouldBeTrue();
+        result.Problem!.StatusCode
+            .ShouldBe((int)HttpStatusCode.Forbidden);
+        result.Problem.Title
+            .ShouldBe(nameof(ForbiddenAccessException));
+        result.Problem.Detail
+            .ShouldBe(TestController.ForbiddenAccessMessage);
+    }
+
+    [Test]
+    public async Task UnauthorizedAccessException_ReturnsUnauthorized()
+    {
+        var response = await application.CreateClient()
+            .GetAsync(TestController.ThrowUnauthorizedAccessPath);
+        response.StatusCode
+            .ShouldBe(HttpStatusCode.Unauthorized);
+
+        var result = await response.Content.ReadFromJsonAsync<Result>();
+        result.IsFailed
+            .ShouldBeTrue();
+        result.Problem!.StatusCode
+            .ShouldBe((int)HttpStatusCode.Unauthorized);
+        result.Problem.Title
+            .ShouldBe(nameof(UnauthorizedAccessException));
+        result.Problem.Detail
+            .ShouldBe(TestController.UnauthorizedAccessMessage);
     }
 
     [Test]

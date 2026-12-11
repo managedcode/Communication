@@ -9,6 +9,18 @@ namespace ManagedCode.Communication.Tests.Common.TestApp.Grains;
 
 public class TestGrain : Grain, ITestGrain
 {
+    public const string ForbiddenErrorMessage = "The authenticated caller is denied by the grain.";
+
+    public ValueTask<CollectionResult<string>> TestValueTaskCollectionResultStringForbiddenError()
+    {
+        throw new ForbiddenAccessException(ForbiddenErrorMessage);
+    }
+
+    public Task TestPlainTaskForbiddenError()
+    {
+        throw new ForbiddenAccessException(ForbiddenErrorMessage);
+    }
+
     public Task TestPlainTaskError()
     {
         throw new InvalidOperationException("plain task error");

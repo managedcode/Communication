@@ -1410,6 +1410,19 @@ using ManagedCode.Communication.Helpers;
 ExceptionStatusCodeMap.Map<OrderNotFoundException>(HttpStatusCode.NotFound);
 ```
 
+Access denials keep the difference between `401` and `403`. `UnauthorizedAccessException` means the caller is
+not authenticated and maps to `401`. `ForbiddenAccessException` derives from it and means an authenticated
+caller was denied, so it maps to `403`. Existing `catch (UnauthorizedAccessException)` handlers still catch both.
+With `UseOrleansCommunication()`, a `ForbiddenAccessException` keeps its type, message and remote stack trace
+across grain calls through a generated surrogate:
+
+```csharp
+if (!await authorization.CanEditAsync(user, order))
+{
+    throw new ForbiddenAccessException("Only the order owner can change its price.");
+}
+```
+
 Mapping walks the exception type hierarchy and uses the most specific registration. Packages include portable
 PDBs and symbol packages; debug symbols do not enable telemetry providers or exporters.
 

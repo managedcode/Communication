@@ -1,6 +1,7 @@
 using System;
 using System.Net;
 using System.Threading.Tasks;
+using ManagedCode.Communication.Orleans.Helpers;
 using ManagedCode.Communication.Tests.Common.TestApp;
 using ManagedCode.Communication.Tests.Common.TestApp.Grains;
 using ManagedCode.Communication.Tests.TestHelpers;
@@ -261,5 +262,36 @@ public class GrainClientTests
             .WithTitle(nameof(UnauthorizedAccessException))
             .WithDetail("valuetask collection result string unauthorized error")
             .WithStatusCode((int)HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task ValueTaskCollectionResultStringForbiddenError()
+    {
+        var result = await _application.Cluster
+            .Client
+            .GetGrain<ITestGrain>(0)
+            .TestValueTaskCollectionResultStringForbiddenError();
+
+        result.ShouldHaveProblem()
+            .WithTitle(nameof(ForbiddenAccessException))
+            .WithDetail(TestGrain.ForbiddenErrorMessage)
+            .WithStatusCode((int)HttpStatusCode.Forbidden);
+    }
+
+    [Test]
+    public async Task PlainTaskForbiddenErrorKeepsItsTypeAcrossTheGrainBoundary()
+    {
+        var exception = await Should.ThrowAsync<ForbiddenAccessException>(async () =>
+        {
+            await _application.Cluster
+                .Client
+                .GetGrain<ITestGrain>(0)
+                .TestPlainTaskForbiddenError();
+        });
+
+        exception.ShouldBeAssignableTo<UnauthorizedAccessException>();
+        exception.Message.ShouldBe(TestGrain.ForbiddenErrorMessage);
+        exception.StackTrace.ShouldNotBeNull().ShouldContain(nameof(TestGrain.TestPlainTaskForbiddenError));
+        OrleansHttpStatusCodeHelper.GetStatusCodeForException(exception).ShouldBe(HttpStatusCode.Forbidden);
     }
 }

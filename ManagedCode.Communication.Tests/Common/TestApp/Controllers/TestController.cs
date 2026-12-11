@@ -12,6 +12,25 @@ namespace ManagedCode.Communication.Tests.Common.TestApp.Controllers;
 [Route("test")]
 public class TestController : ControllerBase
 {
+    public const string ThrowForbiddenAccessPath = "test/throw-forbidden-access";
+    public const string ThrowUnauthorizedAccessPath = "test/throw-unauthorized-access";
+    public const string ForbiddenAccessMessage = "The authenticated caller is denied.";
+    public const string UnauthorizedAccessMessage = "The caller is not authenticated.";
+    private const string ThrowForbiddenAccessRoute = "throw-forbidden-access";
+    private const string ThrowUnauthorizedAccessRoute = "throw-unauthorized-access";
+
+    [HttpGet(ThrowForbiddenAccessRoute)]
+    public string ThrowForbiddenAccess()
+    {
+        throw new ForbiddenAccessException(ForbiddenAccessMessage);
+    }
+
+    [HttpGet(ThrowUnauthorizedAccessRoute)]
+    public string ThrowUnauthorizedAccess()
+    {
+        throw new UnauthorizedAccessException(UnauthorizedAccessMessage);
+    }
+
     [HttpGet("test1")]
     public ActionResult<string> Test1()
     {

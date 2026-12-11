@@ -30,4 +30,6 @@ public interface ITestGrain : IGrainWithIntegerKey
     ValueTask<Result<ComplexTestModel>> TestValueTaskResultComplexObjectError();
     ValueTask<CollectionResult<string>> TestValueTaskCollectionResultStringError();
     ValueTask<CollectionResult<string>> TestValueTaskCollectionResultStringUnauthorizedError();
+    ValueTask<CollectionResult<string>> TestValueTaskCollectionResultStringForbiddenError();
+    Task TestPlainTaskForbiddenError();
 }
